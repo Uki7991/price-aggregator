@@ -1,0 +1,44 @@
+# docker compose up --build, then:
+#   curl localhost:8080/v1/offers/sku-1/best
+x-supplier: &supplier
+  build:
+    context: .
+    args:
+      TARGET: fakesupplier
+
+services:
+  aggregator:
+    build:
+      context: .
+      args:
+        TARGET: aggregator
+    ports:
+      - "8080:8080"
+    environment:
+      SUPPLIERS: alpha=http://alpha:9001,beta=http://beta:9001,gamma=http://gamma:9001
+      REQUEST_BUDGET: 300ms
+      SUPPLIER_TIMEOUT: 250ms
+    depends_on: [alpha, beta, gamma]
+
+  alpha:
+    <<: *supplier
+    environment:
+      NAME: alpha
+      ADDR: ":9001"
+
+  beta:
+    <<: *supplier
+    environment:
+      NAME: beta
+      ADDR: ":9001"
+      MAX_LATENCY: 250ms
+      ERROR_RATE: "0.1"
+
+  # Often slower than the budget: shows partial results and timeouts.
+  gamma:
+    <<: *supplier
+    environment:
+      NAME: gamma
+      ADDR: ":9001"
+      MIN_LATENCY: 150ms
+      MAX_LATENCY: 450ms

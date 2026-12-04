@@ -1,0 +1,5 @@
+/bin/
+/notes/
+*.exe
+*.test
+*.out
