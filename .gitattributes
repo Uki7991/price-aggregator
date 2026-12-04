@@ -1,0 +1,2 @@
+# Go tools expect LF; keep it on every OS.
+* text=auto eol=lf
